@@ -26,51 +26,114 @@ export function Gallery() {
     return () => window.removeEventListener("resize", updateButtons);
   }, [updateButtons]);
 
+  // Wheel, drag release and arrow clicks all ease toward one target, so the
+  // track glides instead of jumping a whole wheel notch at a time.
+  const target = useRef(0);
+  const frame = useRef(0);
+
+  const animateTo = useCallback((left: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    target.current = Math.max(0, Math.min(maxScroll, left));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      track.scrollLeft = target.current;
+      return;
+    }
+    if (frame.current) return;
+    const step = () => {
+      const distance = target.current - track.scrollLeft;
+      if (Math.abs(distance) < 0.5) {
+        track.scrollLeft = target.current;
+        frame.current = 0;
+        return;
+      }
+      track.scrollLeft += distance * 0.18;
+      frame.current = requestAnimationFrame(step);
+    };
+    frame.current = requestAnimationFrame(step);
+  }, []);
+
+  const stopAnimation = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    frame.current = 0;
+  }, []);
+
+  useEffect(() => stopAnimation, [stopAnimation]);
+
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    // Turn a vertical wheel into sideways travel. React's onWheel is passive,
-    // so preventDefault only works on a listener bound here.
+    // Turn a vertical mouse wheel into sideways travel. Sideways trackpad
+    // swipes are already smooth, so they are left to the browser. React's
+    // onWheel is passive, so preventDefault only works on a listener bound here.
     function onWheel(event: WheelEvent) {
       if (!track || event.ctrlKey) return;
-      const delta =
-        Math.abs(event.deltaY) > Math.abs(event.deltaX)
-          ? event.deltaY
-          : event.deltaX;
+      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
       if (!delta) return;
+      const from = frame.current ? target.current : track.scrollLeft;
       const maxScroll = track.scrollWidth - track.clientWidth;
       // At either end, hand the wheel back to the page.
-      const atStart = delta < 0 && track.scrollLeft <= 0;
-      const atEnd = delta > 0 && track.scrollLeft >= maxScroll - 1;
+      const atStart = delta < 0 && from <= 0;
+      const atEnd = delta > 0 && from >= maxScroll - 1;
       if (atStart || atEnd) return;
       event.preventDefault();
-      track.scrollLeft += delta;
+      animateTo(from + delta);
     }
     track.addEventListener("wheel", onWheel, { passive: false });
     return () => track.removeEventListener("wheel", onWheel);
-  }, []);
+  }, [animateTo]);
 
   // Click-and-drag panning for mouse users; touch already scrolls natively.
-  const drag = useRef<{ x: number; left: number } | null>(null);
+  const drag = useRef<{
+    x: number;
+    left: number;
+    lastX: number;
+    lastTime: number;
+    velocity: number;
+  } | null>(null);
 
   function startDrag(e: React.PointerEvent<HTMLUListElement>) {
     const track = trackRef.current;
     if (!track || e.pointerType === "touch") return;
-    drag.current = { x: e.clientX, left: track.scrollLeft };
+    stopAnimation();
+    drag.current = {
+      x: e.clientX,
+      left: track.scrollLeft,
+      lastX: e.clientX,
+      lastTime: e.timeStamp,
+      velocity: 0,
+    };
     track.setPointerCapture(e.pointerId);
   }
 
   function moveDrag(e: React.PointerEvent<HTMLUListElement>) {
     const track = trackRef.current;
-    if (!track || !drag.current) return;
-    track.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
+    const d = drag.current;
+    if (!track || !d) return;
+    track.scrollLeft = d.left - (e.clientX - d.x);
+    const elapsed = e.timeStamp - d.lastTime;
+    if (elapsed > 0) {
+      // Smooth the pointer speed so one jittery event can't fling the track.
+      const speed = (e.clientX - d.lastX) / elapsed;
+      d.velocity = d.velocity * 0.6 + speed * 0.4;
+    }
+    d.lastX = e.clientX;
+    d.lastTime = e.timeStamp;
   }
 
   function endDrag(e: React.PointerEvent<HTMLUListElement>) {
     const track = trackRef.current;
-    if (!track || !drag.current) return;
+    const d = drag.current;
+    if (!track || !d) return;
     drag.current = null;
     track.releasePointerCapture(e.pointerId);
+    // Glide on in the direction of the throw, unless the pointer had paused.
+    const stale = e.timeStamp - d.lastTime > 80;
+    if (!stale && Math.abs(d.velocity) > 0.1) {
+      animateTo(track.scrollLeft - d.velocity * 250);
+    }
   }
 
   function scrollByCard(direction: 1 | -1) {
@@ -78,7 +141,8 @@ export function Gallery() {
     if (!track) return;
     const card = track.querySelector<HTMLElement>("li");
     const step = card ? card.offsetWidth + 16 : track.clientWidth * 0.8;
-    track.scrollBy({ left: direction * step, behavior: "smooth" });
+    const from = frame.current ? target.current : track.scrollLeft;
+    animateTo(from + direction * step);
   }
 
   const arrowClass =
@@ -117,12 +181,12 @@ export function Gallery() {
         onPointerMove={moveDrag}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className="scrollbar-none -mx-1 flex cursor-grab snap-x snap-proximity gap-4 overflow-x-auto px-1 pb-1 select-none active:cursor-grabbing"
+        className="scrollbar-none -mx-1 flex cursor-grab gap-4 overscroll-x-contain pointer-coarse:snap-x pointer-coarse:snap-proximity overflow-x-auto px-1 pb-1 select-none active:cursor-grabbing"
       >
         {gallery.map((image, i) => (
           <li
             key={image.src}
-            className="relative aspect-[4/3] w-[85%] shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-surface-muted sm:w-[60%] md:w-[45%] lg:w-[38%]"
+            className="relative aspect-[4/3] w-[85%] shrink-0 pointer-coarse:snap-start overflow-hidden rounded-xl border border-border bg-surface-muted sm:w-[60%] md:w-[45%] lg:w-[38%]"
           >
             <Image
               src={image.src}
