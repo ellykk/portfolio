@@ -34,6 +34,8 @@ export type ExperienceItem = {
   role: string;
   org: string;
   period: string;
+  /** Certificate shown in a modal when the entry is clicked. */
+  certificate?: Highlight;
 };
 
 export type Highlight = {
@@ -110,7 +112,7 @@ export const profile: Profile = {
   photo: "/profile.png",
   photoDark: "/profile-dark.png",
   photoAlt: "Portrait of Kyle Panganiban",
-  resume: "/resume.pdf",
+  resume: "/KylePanganibanResume.pdf",
 };
 
 export const about: string[] = [
@@ -171,11 +173,21 @@ export const experience: ExperienceItem[] = [
     role: "AI Solutions Development Intern",
     org: "Eskwelabs",
     period: "2026",
+    certificate: {
+      title: "Eskwelabs Innovation Fellowship, Cohort 10",
+      org: "Eskwelabs",
+      date: "May 25 – Aug 15, 2026",
+      kind: "certificate",
+      image: "/certificates/eskwelabs-eif-cohort-10.jpg",
+      pdf: "/certificates/eskwelabs-eif-cohort-10.pdf",
+      description:
+        "Completed the AI Solution Development Track of the Eskwelabs Innovation Fellowship, with 106 hours completed.",
+    },
   },
   {
     role: "Business Process Automation Intern",
     org: "Globe Telecom",
-    period: "June 2026 – September 2026",
+    period: "June 2026 – July 2026",
   },
   {
     role: "Director, Technical Committee",
