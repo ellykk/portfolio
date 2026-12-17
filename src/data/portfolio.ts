@@ -229,6 +229,16 @@ export const highlights: Highlight[] = [
       "Led the technical team behind the conference: live stream, audio, and on-stage playback across the full program.",
   },
   {
+    title: "Cybersecurity Seminar",
+    org: "DICT CALABARZON",
+    date: "Oct 2026",
+    kind: "certificate",
+    pdf: "/certificates/dict-cybersecurity-seminar.pdf",
+    verify: "https://tinyurl.com/2yd9nzqh",
+    description:
+      "Participated in the Cybersecurity Seminar held by the DICT CALABARZON Regional Office on 23 October 2026.",
+  },
+  {
     title: "AI Ready ASEAN",
     org: "ASEAN Foundation & Google.org",
     date: "May 2026",
