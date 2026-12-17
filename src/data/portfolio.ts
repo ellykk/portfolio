@@ -309,6 +309,7 @@ export const projects: Project[] = [
       "Implemented per-user spend caps so usage stays predictable and within budget.",
     ],
     tags: ["Next.js", "Hono", "Supabase", "Redis"],
+    image: "/projects/ai-advisor-platform-home.jpg",
   },
   {
     slug: "fellowship-alumni-network",
