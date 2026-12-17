@@ -310,6 +310,7 @@ export const projects: Project[] = [
       "Supported feature development across the Next.js front end and the Drizzle-backed data layer.",
     ],
     tags: ["Next.js", "TypeScript", "Drizzle"],
+    image: "/projects/fellowship-alumni-network.jpg",
   },
   {
     slug: "executive-reporting-automation",
