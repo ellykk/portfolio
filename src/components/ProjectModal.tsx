@@ -4,6 +4,7 @@ import { ExternalLink, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Project } from "@/data/portfolio";
 import { Chip } from "@/components/ui/Chip";
+import { ProjectShot } from "@/components/ProjectShot";
 
 type ProjectModalProps = {
   project: Project | null;
@@ -33,7 +34,7 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
       onClose={onClose}
       onClick={onBackdropClick}
       aria-labelledby="project-modal-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-surface p-0 text-text shadow-xl backdrop:bg-transparent"
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-0 text-text shadow-xl backdrop:bg-transparent ${project?.image ? "max-w-2xl" : "max-w-lg"}`}
     >
       {project && (
         <div className="p-6 sm:p-7">
@@ -60,6 +61,15 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
               <X className="size-5" aria-hidden="true" />
             </button>
           </div>
+
+          {project.image && (
+            <ProjectShot
+              src={project.image}
+              alt={`Screenshot of ${project.title}`}
+              sizes="(max-width: 768px) 90vw, 620px"
+              className="mt-4"
+            />
+          )}
 
           <p className="mt-4 text-[15px] leading-relaxed text-text-muted">
             {project.summary}

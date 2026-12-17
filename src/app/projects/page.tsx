@@ -5,6 +5,7 @@ import { projects, siteMeta } from "@/data/portfolio";
 import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { Footer } from "@/components/Footer";
+import { ProjectShot } from "@/components/ProjectShot";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export const metadata: Metadata = {
@@ -44,6 +45,14 @@ export default function ProjectsPage() {
           {projects.map((project) => (
             <li key={project.slug} className="flex">
               <Card as="article" className="flex w-full flex-col">
+                {project.image && (
+                  <ProjectShot
+                    src={project.image}
+                    alt={`Screenshot of ${project.title}`}
+                    sizes="(max-width: 768px) 90vw, 440px"
+                    className="mb-5"
+                  />
+                )}
                 <h2 className="text-xl font-semibold text-text">
                   {project.title}
                 </h2>

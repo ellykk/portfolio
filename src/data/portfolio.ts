@@ -72,6 +72,12 @@ export type Project = {
   tags: string[];
   link?: string;
   /**
+   * Screenshot under /public/projects/. Shown as a thumbnail in the list, in
+   * the modal, and on the full projects page. Any size works: it is cropped
+   * to 16:10 from the top.
+   */
+  image?: string;
+  /**
    * Internal client work. The full list page then shows the write-up only,
    * with no demo or source link.
    */
@@ -325,6 +331,7 @@ export const projects: Project[] = [
       "Built as a way to learn end-to-end model training and serving.",
     ],
     tags: ["Python", "ML"],
+    image: "/projects/spontrip.jpg",
   },
   {
     slug: "dishcovery",
@@ -336,6 +343,7 @@ export const projects: Project[] = [
       "Save favorites locally so they persist between visits.",
     ],
     tags: ["JavaScript", "REST API"],
+    image: "/projects/dishcovery.jpg",
   },
 ];
 

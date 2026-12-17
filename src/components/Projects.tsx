@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { Chip } from "@/components/ui/Chip";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { ProjectModal } from "@/components/ProjectModal";
+import { ProjectShot } from "@/components/ProjectShot";
 
 export function Projects() {
   const [active, setActive] = useState<Project | null>(null);
@@ -43,33 +44,45 @@ export function Projects() {
               type="button"
               onClick={(event) => open(project, event.currentTarget)}
               aria-haspopup="dialog"
-              className="group w-full rounded-xl border border-border bg-surface-muted p-4 text-left transition-all duration-200 hover:-translate-y-px hover:border-primary/50 hover:shadow-sm"
+              className="group flex w-full flex-col gap-3 rounded-xl border border-border bg-surface-muted p-4 text-left transition-all duration-200 hover:-translate-y-px hover:border-primary/50 hover:shadow-sm sm:flex-row sm:items-start sm:gap-4"
             >
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-sans text-[15px] font-semibold text-text">
-                  {project.title}
-                  {project.org && (
-                    <span className="ml-2 text-xs font-medium text-accent-text">
-                      {project.org}
-                    </span>
-                  )}
-                </h3>
-                <ArrowUpRight
-                  className="size-4 shrink-0 text-text-muted transition-colors group-hover:text-primary"
-                  aria-hidden="true"
+              {project.image && (
+                <ProjectShot
+                  src={project.image}
+                  alt=""
+                  sizes="(max-width: 640px) 90vw, 112px"
+                  className="w-full shrink-0 sm:w-28"
                 />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="font-sans text-[15px] font-semibold text-text">
+                    {project.title}
+                    {project.org && (
+                      <span className="ml-2 text-xs font-medium text-accent-text">
+                        {project.org}
+                      </span>
+                    )}
+                  </h3>
+                  <ArrowUpRight
+                    className="size-4 shrink-0 text-text-muted transition-colors group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </div>
+                <p className="mt-1 text-sm text-text-muted">
+                  {project.summary}
+                </p>
+                <ul
+                  className="mt-3 flex flex-wrap gap-1.5"
+                  aria-label="Technologies"
+                >
+                  {project.tags.map((tag) => (
+                    <li key={tag}>
+                      <Chip>{tag}</Chip>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <p className="mt-1 text-sm text-text-muted">{project.summary}</p>
-              <ul
-                className="mt-3 flex flex-wrap gap-1.5"
-                aria-label="Technologies"
-              >
-                {project.tags.map((tag) => (
-                  <li key={tag}>
-                    <Chip>{tag}</Chip>
-                  </li>
-                ))}
-              </ul>
             </button>
           </li>
         ))}
