@@ -273,6 +273,21 @@ export const highlights: Highlight[] = [
 
 export const projects: Project[] = [
   {
+    slug: "oculubak",
+    title: "OcuLubak",
+    org: "DLSUD Thesis",
+    summary:
+      "Finds potholes and cracks in road survey videos and pins each one on a map.",
+    details: [
+      "Upload a drive recorded on a phone, and it marks four kinds of road damage: potholes plus three types of cracks.",
+      "A mobile app records the video and location track together, and the web app shows each damage in the video and on a map, with CSV or JSON export.",
+      "Thesis project by a team of three, with the DPWH Cavite 2nd District Engineering Office as partner office.",
+    ],
+    tags: ["Python", "YOLOv8", "Flask", "React"],
+    link: "https://oculubak.vercel.app",
+    image: "/projects/oculubak.jpg",
+  },
+  {
     slug: "ai-advisor-platform",
     title: "AI Advisor Platform",
     org: "Eskwelabs",
